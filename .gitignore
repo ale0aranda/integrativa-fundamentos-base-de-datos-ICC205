@@ -1,0 +1,13 @@
+# LaTeX build artifacts
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Local editor and operating-system files
+.DS_Store
+*~
+.vscode/

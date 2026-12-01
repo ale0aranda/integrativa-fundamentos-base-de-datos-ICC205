@@ -1,0 +1,334 @@
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[letterpaper,margin=2cm,headheight=45pt,headsep=12pt]{geometry}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{lastpage}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{grffile}
+
+\definecolor{azulUCSH}{HTML}{004574}
+\definecolor{azulClaro}{HTML}{EAF2F8}
+\definecolor{grisTexto}{HTML}{344054}
+\definecolor{grisFondo}{HTML}{F4F6F8}
+\definecolor{verde}{HTML}{237A57}
+\definecolor{codigoFondo}{HTML}{F6F8FA}
+\definecolor{codigoBorde}{HTML}{D0D7DE}
+
+\hypersetup{colorlinks=true,linkcolor=azulUCSH,urlcolor=azulUCSH,
+  pdftitle={Transformacion y Modernizacion de la Arquitectura de Datos},
+  pdfauthor={Martin A. Aranda Arancibia, Natalia A. Molina Rubio, Luis F. Moraga Ortiz, Esteban A. Perez Gallardo y Tito Taylor Toshiro Bermudez Castro}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textbf{ICC205 --- Fundamentos de las Bases de Datos}}
+\rhead{\small Grupo G05}
+\lfoot{\small Universidad Catolica Silva Henr\'iquez}
+\rfoot{\small P\'agina \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setstretch{1.05}
+\titleformat{\section}{\Large\bfseries\color{azulUCSH}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{grisTexto}}{\thesubsection}{0.6em}{}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+
+\lstdefinestyle{sqlstyle}{
+  language=SQL,
+  backgroundcolor=\color{codigoFondo},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{azulUCSH}\bfseries,
+  commentstyle=\color{verde}\itshape,
+  stringstyle=\color{red},
+  identifierstyle=\color{grisTexto},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=8pt,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{codigoBorde},
+  tabsize=4,
+  captionpos=b
+}
+
+\newcommand{\sqlquery}[2]{%
+  \lstinputlisting[style=sqlstyle,caption={#2}]{../sql/queries/#1}%
+}
+\newcommand{\captura}[2]{%
+  \edef\imgfilename{\detokenize{assets/#1}}%
+  \begin{figure}[H]
+  \centering
+  \IfFileExists{\imgfilename}{\includegraphics[width=.92\textwidth]{\imgfilename}}{
+    \fbox{\begin{minipage}[c][3cm][c]{.88\textwidth}
+    \centering\small Inserte aqui la captura SSMS: \texttt{\detokenize{assets/#1}}
+    \end{minipage}}}
+  \caption{#2}
+  \end{figure}
+}
+\newcommand{\pkfk}[1]{\texttt{#1}}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\IfFileExists{assets/Logo_UCSH.png}{\includegraphics[width=5cm]{assets/Logo_UCSH.png}}{
+  \fbox{\small\bfseries\color{azulUCSH} UNIVERSIDAD CATOLICA SILVA HENRIQUEZ}}
+\par\vspace{1cm}
+{\Large Universidad Cat\'olica Silva Henr\'iquez\par}
+{\large Facultad de Ingenier\'ia y Empresa\par}
+{\large Escuela de Ingenier\'ia\par}
+\vspace{1.8cm}
+{\Huge\bfseries\color{azulUCSH}
+Transformaci\'on y Modernizaci\'on de la Arquitectura de Datos\par}
+\vspace{0.4cm}
+{\Large Distribuidora Alimentos del Pac\'ifico S.A.\par}
+\vspace{1.2cm}
+{\Large Informe t\'ecnico --- Proyecto Integrativo\par}
+\vfill
+\begin{tabular}{@{}rl@{}}
+\textbf{Asignatura:} & ICC205 --- Fundamentos de las Bases de Datos\\
+\textbf{Grupo:} & G05\\
+\textbf{Integrantes:} & Martin A. Aranda Arancibia\\
+ & Natalia A. Molina Rubio\\
+ & Luis F. Moraga Ortiz\\ 
+ & Esteban A. Perez Gallardo\\
+ & Tito T. T. Bermudez Castro\\
+\textbf{Docente:} & Cesar Enrique Correa Pimentel\\
+\textbf{Semestre:} & Segundo semestre, 2026\\
+\textbf{Fecha:} & 22 de noviembre de 2026
+\end{tabular}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{Introducci\'on y diagn\'ostico operativo}
+Distribuidora Alimentos del Pac\'ifico S.A. necesita transformar una planilla plana con 369 \'ordenes de venta en una base de datos confiable. El registro original combinaba datos geogr\'aficos, clientes, vendedores, supervisores, productos, formas de pago y detalles transaccionales. Esta organizaci\'on repet\'ia informaci\'on, imped\'ia distinguir entidades y no garantizaba integridad referencial.
+
+El diagn\'ostico muestra dependencias entre regiones, estados y ciudades; clientes asociados a una ciudad; vendedores asociados a una regi\'on y supervisor; productos asociados a categor\'ias; y ventas compuestas por uno o varios productos. Tambi\'en se detect\'o la anomal\'ia del producto \textbf{Bolillos}, almacenado inicialmente como una combinaci\'on repetida de nombre, categor\'ia y precio. En el modelo normalizado, Bolillos es una fila \'unica de la tabla \texttt{Producto}, con precio \texttt{140.00} y referencia a la categor\'ia \emph{Productos horneados}.
+
+Los objetivos del proyecto son eliminar redundancia y anomal\'ias, formalizar relaciones entre las entidades, aplicar restricciones declarativas y entregar consultas que respondan a necesidades comerciales: ventas por periodo, productos, comisiones, regiones, supervisores y formas de pago.
+
+\section{Modelo Entidad-Relaci\'on conceptual}
+El modelo conceptual diferencia diez entidades fuertes: \texttt{Region}, \texttt{Estado}, \texttt{Ciudad}, \texttt{Cliente}, \texttt{Supervisor}, \texttt{Vendedor}, \texttt{Forma\_Pago}, \texttt{Categoria}, \texttt{Producto} y \texttt{Venta}. Entre \texttt{Venta} y \texttt{Producto} se establece la relaci\'on muchos-a-muchos \texttt{Detalle}, cuyo atributo propio es la cantidad vendida.
+
+\captura{mer_conceptual.png}{Modelo Entidad-Relaci\'on conceptual propuesto}
+
+\begin{itemize}[leftmargin=*]
+\item Una regi\'on contiene cero o muchos estados; cada estado pertenece a exactamente una regi\'on.
+\item Un estado contiene cero o muchas ciudades; cada ciudad pertenece a exactamente un estado.
+\item Una ciudad puede tener muchos clientes; cada cliente pertenece a exactamente una ciudad.
+\item Un supervisor puede dirigir muchos vendedores; cada vendedor tiene exactamente un supervisor.
+\item Una regi\'on puede asignar muchos vendedores; cada vendedor pertenece a una regi\'on.
+\item Una forma de pago puede utilizarse en muchas ventas; cada venta posee una forma de pago.
+\item Un cliente puede realizar muchas ventas; cada venta pertenece a un cliente.
+\item Una venta incluye cero o muchos productos a trav\'es de la relaci\'on \texttt{Detalle}; cada producto puede aparecer en cero o muchas ventas. Por ello, la cardinalidad entre \texttt{Venta} y \texttt{Producto} es muchos-a-muchos (M:N).
+\item Una categor\'ia agrupa muchos productos; cada producto pertenece a una categor\'ia.
+\end{itemize}
+
+\texttt{Detalle} representa la relaci\'on entre \texttt{Venta} y \texttt{Producto}; la cantidad es un atributo de esa relaci\'on. Para el modelo l\'ogico, la relaci\'on M:N se materializa en la tabla \texttt{Detalle\_Venta}, con llave compuesta formada por el folio y el identificador de producto. El subtotal se deriva de \texttt{cantidad * precio\_unitario}, mientras que comisi\'on, IVA y descuento no se almacenan para evitar redundancia.
+
+\section{Modelo l\'ogico relacional}
+\captura{modelo_logico.png}{Modelo l\'ogico relacional de las once tablas}
+
+\newpage
+\begin{longtable}{p{3.2cm}p{10.8cm}}
+\caption{Notaci\'on l\'ogica de las tablas y sus llaves.}\label{tab:logico}\\
+\toprule
+\textbf{Tabla} & \textbf{Atributos en 3FN}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Tabla} & \textbf{Atributos en 3FN}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Region & \pkfk{[PK] id\_region}; nombre\_region\\
+Estado & \pkfk{[PK] id\_estado}; nombre\_estado; \pkfk{[FK] id\_region}\\
+Ciudad & \pkfk{[PK] id\_ciudad}; nombre\_ciudad; \pkfk{[FK] id\_estado}\\
+Cliente & \pkfk{[PK] id\_cliente}; nombre\_cliente; \pkfk{[FK] id\_ciudad}\\
+Supervisor & \pkfk{[PK] id\_supervisor}; nombre\_supervisor\\
+Vendedor & \pkfk{[PK] id\_vendedor}; nombre\_vendedor; porcentaje\_comision; \pkfk{[FK] id\_region}; \pkfk{[FK] id\_supervisor}\\
+Forma\_Pago & \pkfk{[PK] id\_forma\_pago}; descripcion\\
+Categoria & \pkfk{[PK] id\_categoria}; nombre\_categoria\\
+Producto & \pkfk{[PK] id\_producto}; nombre\_producto; precio\_unitario; \pkfk{[FK] id\_categoria}\\
+Venta & \pkfk{[PK] folio}; fecha\_orden; \pkfk{[FK] id\_cliente}; \pkfk{[FK] id\_vendedor}; \pkfk{[FK] id\_forma\_pago}\\
+Detalle\_Venta & \pkfk{[PK/FK] folio}; \pkfk{[PK/FK] id\_producto}; cantidad\\
+\end{longtable}
+
+\section{Normalizaci\'on metodol\'ogica}
+\subsection{0FN — tabla universal}
+La tabla original conten\'ia folio, fecha, cliente, vendedor, supervisor, comisi\'on, producto, categor\'ia, precio, cantidad, pago, ciudad, estado y regi\'on. Los campos repet\'ian informaci\'on y permit\'ian que los datos dependieran de varias entidades a la vez.
+
+\subsection{1FN — atomicidad}
+Cada columna almacena un solo valor y no existen listas o grupos repetidos dentro de una celda. Los productos de una venta se separaron en la tabla de detalle \texttt{Detalle\_Venta}, que materializa la relaci\'on M:N y cuya llave compuesta es \texttt{(folio, id\_producto)}.
+
+\subsection{2FN — dependencias parciales}
+Al extender la llave compuesta de \texttt{Detalle\_Venta}, los atributos \texttt{cantidad} dependen de la llave completa. Los datos de venta se separaron de su detalle; por su parte, nombre y precio del producto ya no quedan asociados al folio.
+
+\subsection{3FN — dependencias transitivas}
+\begin{itemize}[leftmargin=*]
+\item La jerarqu\'ia geogr\'afica qued\'o separada: \texttt{Ciudad -> Estado -> Region}. La ciudad depende del estado y el estado depende de la regi\'on.
+\item La categor\'ia qued\'o separada de \texttt{Producto}: \texttt{id\_categoria} identifica el nombre de la categor\'ia.
+\item El supervisor qued\'o separado de \texttt{Vendedor}: \texttt{id\_supervisor} identifica al responsable y el porcentaje corresponde al vendedor.
+\item Las formas de pago quedaron en una entidad independiente para controlar los valores permitidos.
+\end{itemize}
+
+El resultado es 3FN: todas las llaves est\'an identificadas, los atributos no llave dependen directamente de ellas y no existen dependencias transitivas entre entidades separables.
+
+\section{Implementaci\'on f\'isica en Microsoft SQL Server}
+El script ejecuta \texttt{USE DB\_Vtas\_Pacifico\_GrupoG05}, crea las once tablas y carga los datos maestros y transaccionales. Los identificadores usan \texttt{IDENTITY}; los precios, porcentajes y cantidades usan restricciones \texttt{CHECK}; los nombres descriptivos importantes son \texttt{UNIQUE}; y las relaciones se hacen mediante claves for\'aneas.
+
+\begin{lstlisting}[style=sqlstyle,caption={Bloque representativo del DDL implementado}]
+CREATE TABLE Region (
+    id_region INT IDENTITY (1,1) PRIMARY KEY,
+    nombre_region VARCHAR (50) NOT NULL UNIQUE
+        CHECK (nombre_region IN ('Bajio','Centro','Norte','Occidente'))
+);
+
+CREATE TABLE Vendedor (
+    id_vendedor INT IDENTITY (1,1) PRIMARY KEY,
+    nombre_vendedor VARCHAR (120) NOT NULL UNIQUE,
+    porcentaje_comision DECIMAL (5,2) NOT NULL
+        CHECK (porcentaje_comision BETWEEN 0 AND 100),
+    id_region INT NOT NULL FOREIGN KEY REFERENCES Region(id_region),
+    id_supervisor INT NOT NULL FOREIGN KEY REFERENCES Supervisor(id_supervisor)
+);
+
+CREATE TABLE Detalle_Venta (
+    folio INT NOT NULL FOREIGN KEY REFERENCES Venta(folio),
+    id_producto INT NOT NULL FOREIGN KEY REFERENCES Producto(id_producto),
+    cantidad INT NOT NULL CHECK (cantidad > 0),
+    PRIMARY KEY (folio, id_producto)
+);
+\end{lstlisting}
+
+El script completo adjunto contiene 369 registros de \texttt{Venta}, 369 registros de \texttt{Detalle\_Venta}, 24 productos, 14 categor\'ias, 15 clientes, 3 supervisores y las tablas geogr\'aficas correspondientes.
+
+\section{Banco de 21 consultas anal\'iticas}
+
+\subsection{Pregunta 1 — Cat\'alogo de productos}
+\textbf{Objetivo:} ordenar el cat\'alogo y revisar los precios unitarios. \sqlquery{q01.sql}{Productos con nombre y precio}
+\captura{q01.png}{Resultado del cat\'alogo de productos}
+\newpage
+\subsection{Pregunta 2 — Productos sobre \$250}
+\textbf{Objetivo:} identificar productos cuyo precio supera el umbral de \$250, ordenados de mayor a menor. \sqlquery{q02.sql}{Productos con precio superior a 250}
+\captura{q02.png}{Productos con precio superior a 250}
+
+\subsection{Pregunta 3 — Ventas del primer semestre de 2018}
+\textbf{Objetivo:} obtener las ventas del vendedor 1 entre enero y junio de 2018 con cliente y vendedor. \sqlquery{q03.sql}{Ventas del vendedor 1 en el primer semestre}
+\captura{q03.png}{Ventas del primer semestre por el vendedor 1}
+\newpage
+\subsection{Pregunta 4 — Ciudades de estados 1 y 4}
+\textbf{Objetivo:} listar ciudades pertenecientes a los estados seleccionados. \sqlquery{q04.sql}{Ciudades por estados}
+\captura{q04.png}{Ciudades de los estados 1 y 4}
+
+\subsection{Pregunta 5 — Pagos con cheque o efectivo}
+\textbf{Objetivo:} recuperar ventas pagadas en efectivo o con cheque. \sqlquery{q05.sql}{Ventas por forma de pago}
+\captura{q05.png}{Ventas pagadas con cheque o efectivo}
+
+\newpage
+\subsection{Pregunta 6 — Ventas del segundo trimestre}
+\textbf{Objetivo:} mostrar folios y fechas comprendidos entre abril y junio de 2018. \sqlquery{q06.sql}{Ventas de abril a junio}
+\captura{q06.png}{Ventas del segundo trimestre}
+
+\subsection{Pregunta 7 — Productos entre \$100 y \$300}
+\textbf{Objetivo:} filtrar el cat\'alogo por rango de precio. \sqlquery{q07.sql}{Productos con precio entre 100 y 300}
+\captura{q07.png}{Productos dentro del rango de precios}
+
+\subsection{Pregunta 8 — Clientes con nombre comercial espec\'ifico}
+\textbf{Objetivo:} localizar clientes cuyo nombre comienza con E y contiene la palabra Empresa. \sqlquery{q08.sql}{Clientes tipo Empresa}
+\captura{q08.png}{Clientes que cumplen el patr\'on solicitado}
+
+\subsection{Pregunta 9 — Ventas de septiembre de 2018}
+\textbf{Objetivo:} utilizar funciones de fecha para localizar operaciones de septiembre. \sqlquery{q09.sql}{Ventas de septiembre de 2018}
+\captura{q09.png}{Ventas de septiembre de 2018}
+
+\subsection{Pregunta 10 — Transformaci\'on de nombres y precios}
+\textbf{Objetivo:} aplicar funciones de texto, longitud, n\'umeros y IVA del 19\%. \sqlquery{q10.sql}{Transformaciones de texto y precio}
+\captura{q10.png}{Resultados de funciones de texto y c\'alculo}
+
+\subsection{Pregunta 11 — Detalles con cantidades mayores a diez}
+\textbf{Objetivo:} calcular subtotal, descuento especial y total con 5\% de descuento. \sqlquery{q11.sql}{Detalles de venta con descuento}
+\captura{q11.png}{L\'ineas con cantidad superior a diez}
+
+\subsection{Pregunta 12 — Productos por categor\'ia}
+\textbf{Objetivo:} relacionar productos con categor\'ias y presentar un cat\'alogo organizado. \sqlquery{q12.sql}{Cat\'alogo por categor\'ia}
+\captura{q12.png}{Productos agrupados por categor\'ia}
+
+\subsection{Pregunta 13 — Clientes de ciudades terminadas en o o a}
+\textbf{Objetivo:} unir ventas y clientes con su ciudad para aplicar filtros sobre el nombre geogr\'afico. \sqlquery{q13.sql}{Ventas de ciudades por terminaci\'on}
+\captura{q13.png}{Clientes y ventas seg\'un ciudad}
+
+\subsection{Pregunta 14 — Vendedores, regiones y supervisores}
+\textbf{Objetivo:} relacionar supervisores con vendedores y regiones para revisar la estructura comercial. \sqlquery{q14.sql}{Asignaci\'on comercial}
+\captura{q14.png}{Vendedores, regiones y supervisores}
+
+\subsection{Pregunta 15 — Recaudaci\'on por forma de pago}
+\textbf{Objetivo:} calcular volumen y monto anual por tipo de pago. \sqlquery{q15.sql}{Resumen por forma de pago}
+\captura{q15.png}{Recaudaci\'on agrupada por forma de pago}
+
+\newpage
+\subsection{Pregunta 16 — Estad\'isticas por categor\'ia}
+\textbf{Objetivo:} calcular precios promedio, m\'inimo y m\'aximo de cada categor\'ia. \sqlquery{q16.sql}{Estad\'isticas de precios por categor\'ia}
+\captura{q16.png}{Promedio y extremos por categor\'ia}
+
+\subsection{Pregunta 17 — Facturaci\'on por ciudad y estado}
+\textbf{Objetivo:} contar compras y sumar ventas por ciudad y estado. \sqlquery{q17.sql}{Facturaci\'on geogr\'afica}
+\captura{q17.png}{Ventas por ciudad y estado}
+
+\subsection{Pregunta 18 — Comisiones en Baj\'io y Norte}
+\textbf{Objetivo:} calcular ventas y comisiones 2018 de vendedores asignados a las regiones Baj\'io y Norte. \sqlquery{q18.sql}{Comisiones por vendedor y regi\'on}
+\captura{q18.png}{Comisiones de vendedores de Baj\'io y Norte}
+
+\subsection{Pregunta 19 — Desempeño por supervisor}
+\textbf{Objetivo:} consolidar operaciones, ventas y comisiones bajo cada supervisor. \sqlquery{q19.sql}{Desempeño por supervisor}
+\captura{q19.png}{Resultados consolidados por supervisor}
+
+\subsection{Pregunta 20 — Productos extremos y facturaci\'on mensual}
+\textbf{Objetivo 20a:} identificar el producto con mayor y menor recaudaci\'on en una sola salida. \sqlquery{q20.sql}{Producto estrella y producto cr\'itico}
+\captura{q20.png}{Producto estrella y producto cr\'itico}
+
+\textbf{Objetivo 20b:} calcular ventas y comisiones pagadas por mes durante 2018. \sqlquery{q21.sql}{Facturaci\'on y comisiones mensuales}
+\captura{q21.png}{Facturaci\'on y comisiones mensuales}
+
+\section{Responsabilidad \'etica, transparencia y bien com\'un}
+La calidad de los datos no es solo un requisito t\'ecnico: constituye una garant\'ia laboral y organizacional. Los montos de comisi\'on deben calcularse sobre el precio y la cantidad registrados, y el vendedor debe quedar vinculado a una identidad \'unica. Las restricciones \texttt{CHECK}, \texttt{UNIQUE} y las claves for\'aneas evitan porcentajes inv\'alidos, nombres duplicados y ventas hu\'erfanas.
+
+Aplicar comisiones con la misma regla a todos los casos reduce la discrecionalidad y permite auditar qui\'en vendi\'o, en qu\'e regi\'on, bajo qu\'e supervisor y con qu\'e porcentaje. Asimismo, separar productos y categor\'ias impide que una modificaci\'on inconsistente altere el precio comercial o perjudique el resultado de una operaci\'on.
+
+La transparencia exige conservar trazabilidad desde el detalle hasta el cliente y el vendedor, limitar privilegios, documentar cambios y validar resultados antes de utilizarlos en pagos. Estos controles protegen la justicia salarial, fortalecen la confianza interna y contribuyen al servicio responsable de clientes, trabajadores y sociedad.
+
+\section{Conclusiones t\'ecnicas}
+\begin{enumerate}[leftmargin=*]
+\item La migraci\'on desde Excel elimin\'o duplicaci\'on y estableci\'o claves primarias y for\'aneas en once tablas normalizadas.
+\item La separaci\'on geogr\'afica, comercial y de cat\'alogo garantiza consistencia y evita dependencias transitivas.
+\item El caso Bolillos qued\'o resuelto mediante una entidad \texttt{Producto} y una relaci\'on con \texttt{Categoria}, evitando filas y precios divergentes.
+\item Los 369 folios pueden desagregarse en detalles sin alterar el registro maestro de ventas.
+\item Las consultas permiten responder decisiones de inventario, cobro, geograf\'ia, supervisi\'on y comisiones.
+\item Las restricciones y los c\'alculos derivados forman una base auditable para pagos y reportes.
+\end{enumerate}
+
+El sistema relacional reemplaza una planilla fr\'agil por una arquitectura trazable, consistente y escalable. Microsoft SQL Server valida la integridad en el momento de escribir los datos, mientras que las consultas reproducen criterios anal\'iticos sin crear nueva informaci\'on redundante.
+
+
+\end{document}
