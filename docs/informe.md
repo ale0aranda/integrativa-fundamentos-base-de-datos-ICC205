@@ -2,15 +2,16 @@
 
 ## Transformación y modernización de la arquitectura de datos
 
-**Caso:** Distribuidora Alimentos del Pacífico S.A.  
-**Asignatura:** ICC205 — Fundamentos de las Bases de Datos  
-**Grupo:** G05  
-**Institución:** Universidad Católica Silva Henríquez  
-**Semestre:** Segundo semestre de 2026  
-**Fecha:** 22 de noviembre de 2026
-
-**Integrantes:** Martin A. Aranda Arancibia, Natalia A. Molina Rubio, Luis F. Moraga Ortiz, Esteban A. Perez Gallardo y Tito Taylor Toshiro Bermudez Castro.  
-**Docente:** César Enrique Correa Pimentel.
+| Dato | Información |
+| --- | --- |
+| Caso | Distribuidora Alimentos del Pacífico S.A. |
+| Asignatura | ICC205 — Fundamentos de las Bases de Datos |
+| Grupo | G05 |
+| Institución | Universidad Católica Silva Henríquez |
+| Semestre | Segundo semestre de 2026 |
+| Fecha | 22 de noviembre de 2026 |
+| Integrantes | Martin A. Aranda Arancibia, Natalia A. Molina Rubio, Luis F. Moraga Ortiz, Esteban A. Perez Gallardo y Tito Taylor Toshiro Bermudez Castro |
+| Docente | César Enrique Correa Pimentel |
 
 ## 1. Introducción y diagnóstico
 
